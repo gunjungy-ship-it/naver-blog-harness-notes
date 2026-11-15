@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "threads-local-scheduler",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-10-30",
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": ["0 0 * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "threads-posts",
+      "database_id": "64a947fd-0feb-4d46-bb64-7a512945664f",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

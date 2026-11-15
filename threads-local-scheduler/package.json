@@ -1,0 +1,17 @@
+{
+  "name": "threads-local-scheduler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small local scheduler for publishing Threads text posts through the official API.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test",
+    "dev": "wrangler dev",
+    "db:local": "wrangler d1 migrations apply threads-posts --local",
+    "db:remote": "wrangler d1 migrations apply threads-posts --remote"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

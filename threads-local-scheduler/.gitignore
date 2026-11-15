@@ -1,0 +1,10 @@
+.env
+.dev.vars
+.dev.vars.*
+.threads-data/
+.wrangler/
+node_modules/
+*.log
+.tmp-*
+*-payload.json
+make-*.mjs
