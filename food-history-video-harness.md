@@ -5,7 +5,7 @@
 - **목적:** 익숙한 음식의 기원과 변천을 흥미롭고 정확한 영상으로 전달한다.
 - **핵심 관점:** 최초 발명, 조리법의 발전, 오늘날 형태의 대중화를 구분한다. 음식은 여러 지역과 시대를 거치며 변화할 수 있다.
 - **대상 시청자·플랫폼·영상 길이:** 미정. 제작 전에 사용자에게 확인한다.
-- **현재 상태:** 메뉴 후보와 기초 자료를 정리한 단계다. 대본 작성, 영상 제작 및 공개는 아직 진행하지 않았다.
+- **현재 상태:** 메뉴 후보와 기초 자료를 정리했으며 초밥 기원 시험 영상 1편을 생성했다. 영상 내용의 재생 검토와 공개는 아직 확인하지 않았다.
 - **최초 자료 조사:** 2026-11-21. 발행 전 링크와 역사적 주장, 이용 조건을 다시 확인한다.
 
 ## 메뉴 후보 및 자료
@@ -74,3 +74,38 @@
 - 사용자가 우선 제작할 메뉴, 시청자, 플랫폼, 영상 길이를 선택하면 해당 메뉴의 근거를 추가 확인한다.
 - 확인된 사실과 불확실한 주장을 분리해 구성안과 대본을 작성한다.
 - 사용할 시각·음악 자료의 권리를 확인한 뒤 제작한다. 영상 공개 여부는 실제 작업 결과로만 기록한다.
+
+## OnePort API를 이용한 영상 제작 기록
+
+- **작업 일자:** 2026-11-21.
+- **방식:** 에고브라우저가 아닌 Windows PowerShell에서 OnePort 영상 API를 직접 호출했다. [공식 영상 API 문서](https://oneport.kr/docs/reference/videos)를 기준으로 작업했다.
+- **주제:** 초밥의 기원. 발효한 밥으로 생선을 보관하는 모습에서 일본의 니기리 초밥을 만드는 모습으로 이어지는 역사적 재현을 요청했다.
+- **모델 및 사양:** `grok-imagine-video`, 4초, `1280x720`. 사용자가 지정한 파일명은 주제와 다른 `paper-boat.mp4`였으나 그대로 사용했다.
+- **결과:** 작업 ID `video_22e230cb-982d-418e-a08a-b0f650b69c84`가 `completed`로 확인됐다. `C:\Users\충남TP05\AppData\Local\Cline\paper-boat.mp4`에 1,478,989바이트로 저장했고, MP4 `ftyp` 및 `avc1` 표식을 확인했다. 재생 검토나 역사적 표현의 적합성은 확인하지 않았다.
+- **비용:** 해당 요청의 실제 사용량은 280크레딧이다. 단가와 실제 정산은 바뀔 수 있으므로 다음 생성 전에 모델 정보와 비용을 다시 확인한다.
+- **범위:** Grok으로 시험 영상 한 편만 생성했다. Seedance 2.0 Fast 영상 생성이나 영상 공개는 진행하지 않았다.
+
+### 인증 및 사전 확인
+
+1. API 키는 `ONEPORT_API_KEY` 환경변수에서 읽는다. Cline이 실행하는 명령은 사용자의 다른 PowerShell 세션과 분리될 수 있으므로, 프로세스 변수에 없으면 사용자 환경변수를 확인한다.
+2. 키 값, 인증 헤더, 단기 다운로드 URL은 출력하거나 문서·Git에 저장하지 않는다. 채팅으로 키를 요청하지 않는다.
+3. 생성은 크레딧을 사용한다. 모델의 지원 사양·단가와 사용자의 요청 범위를 확인하고, 기존 출력 파일을 덮어쓰지 않는다.
+4. 모델별 지원 범위와 요금은 인증된 `GET https://oneport.kr/v1/models`에서 확인한다. 예시 작업의 모델은 4초와 720p를 지원했다.
+
+### 요청·조회·다운로드 절차
+
+1. `POST https://oneport.kr/v1/videos`에 `Authorization: Bearer <환경변수의 키>`와 JSON 본문을 보낸다. 예시 본문은 다음과 같으며 길이 필드는 `duration`이 아닌 `seconds`다.
+
+   ```json
+   {
+     "model": "grok-imagine-video",
+     "prompt": "Four-second cinematic historical food documentary: begin with a close-up of fish being preserved with salted fermenting rice in an old earthenware vessel, then transition visually to a Japanese chef gently shaping a piece of nigiri sushi. Warm natural light, realistic food, historically inspired illustrative reenactment, 16:9, no captions, no logos.",
+     "seconds": "4",
+     "size": "1280x720"
+   }
+   ```
+
+2. 반환된 영상 `id`를 기록하고 `GET https://oneport.kr/v1/videos/{id}`를 약 5초 간격으로 조회한다. `completed`면 진행하고 `failed`면 오류를 확인한다. 응답의 `usage.cost_credits`로 실제 비용을 기록한다.
+3. `GET https://oneport.kr/v1/videos/{id}/content`에 인증을 보내면 완료된 영상은 유효기간이 짧은 HTTPS 저장소 주소로 302 리디렉션된다. 리디렉션 주소로는 **API 키를 보내지 않고** 내려받는다. 다운로드 URL을 기록하거나 공유하지 않는다.
+4. 저장 파일의 크기와 MP4 형식을 확인하고, 가능하면 재생해 길이·화질·내용과 역사적 표현도 검토한다. 컨테이너 표식 확인만으로 실제 재생이나 내용이 검증된 것은 아니다.
+5. 생성 요청의 응답이 불확실하면 동일 요청을 무작정 다시 보내지 않는다. 중복 생성과 비용을 피하도록 작업 상태를 먼저 확인하고, 필요한 경우 공식 문서의 멱등성 및 오류 처리 방침을 따른다.
