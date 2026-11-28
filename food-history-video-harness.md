@@ -343,3 +343,13 @@ YouTube 메타데이터 파일 / 제목 / 설명 / 태그 / 썸네일 문구:
   - 이전 설명 백업과 전후 스크린샷: `C:\Users\충남TP05\AppData\Local\Cline\channel-subtitle-20261128`
 - 앞으로 채널 문구를 바꿀 때도 배너 문구·밝은 톤과 맞추고, 바꾸기 전 설명을 파일로 백업한다.
 - 미확인: 모바일·TV 화면에서 배너가 잘리는지는 사람이 직접 확인해야 함.
+
+## 영상 작업 파일 GitHub 백업 (2026-11-28)
+
+- 레포지토리: https://github.com/gunjungy-ship-it/food-history-video-backup (**비공개**). 이 기록 레포지토리는 문서용으로 가볍게 유지하고, 영상·음성·이미지·작업 스크립트는 별도 레포지토리에 백업한다.
+- 대상: `food-history-episodes`, 원본 제작 폴더(`sushi/pizza/curry-origin-video-work`, `mobile-video-work`), 커버·자막·YouTube·Instagram·채널 작업 폴더까지 18개 + 안내 폴더 `food-history-backup-docs`. 약 508MB, 파일 559개. 파일 하나가 100MB를 넘는 경우는 없음.
+- 제외: `ffmpeg.exe`·`ffmpeg.tgz`(다시 받을 수 있는 도구), `*.pid`, 백업 실행 로그.
+- 방식: 원본 폴더를 옮기지 않는다. Git 정보만 `C:\Users\충남TP05\AppData\Local\Cline\food-history-video-backup.git`에 두고 `info/exclude` 화이트리스트로 위 폴더만 포함한다.
+- 커밋 `b17a566` → `50e7840` → `5c0bc45`. `git ls-remote`로 GitHub `main`이 로컬과 같은 것을 확인함.
+- 다시 백업: `C:\Users\충남TP05\AppData\Local\Cline\food-history-backup-docs\backup-to-github.ps1`. 새 편 폴더가 생기면 `$folders`에 추가한다. 스크립트는 100MB 초과 파일과 키·토큰 패턴을 검사한 뒤 커밋·푸시하고, 원격 커밋까지 확인한다.
+- 주의: Cline 셸의 30초 제한 때문에 큰 푸시가 끊길 수 있다. 끊겼으면 README의 백그라운드 푸시 명령으로 다시 올리고 `git ls-remote`로 확인한다. 자동(예약) 백업은 설정하지 않았다.
