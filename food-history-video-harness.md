@@ -353,3 +353,33 @@ YouTube 메타데이터 파일 / 제목 / 설명 / 태그 / 썸네일 문구:
 - 커밋 `b17a566` → `50e7840` → `5c0bc45`. `git ls-remote`로 GitHub `main`이 로컬과 같은 것을 확인함.
 - 다시 백업: `C:\Users\충남TP05\AppData\Local\Cline\food-history-backup-docs\backup-to-github.ps1`. 새 편 폴더가 생기면 `$folders`에 추가한다. 스크립트는 100MB 초과 파일과 키·토큰 패턴을 검사한 뒤 커밋·푸시하고, 원격 커밋까지 확인한다.
 - 주의: Cline 셸의 30초 제한 때문에 큰 푸시가 끊길 수 있다. 끊겼으면 README의 백그라운드 푸시 명령으로 다시 올리고 `git ls-remote`로 확인한다. 자동(예약) 백업은 설정하지 않았다.
+
+## 햄버거 5편: Windows 로컬 음성과 퀴즈 카드로 영상 초안 제작 (2026-11-29)
+
+### 범위와 기존 작업 보호
+
+- 사용자가 햄버거를 5편 주제로 요청했다. 기존 `C:\Users\허수은\food-history-video-backup\food-history-episodes\episode-05-fries`는 감자튀김 5편의 **미완성 작업**으로 남겨두고 삭제·덮어쓰기하지 않았다. 햄버거는 별도 `episode-05-hamburger` 폴더에 만들었다. **두 폴더의 편 번호가 겹치므로 최종 편성 전 사용자와 채널 상태를 확인한다.**
+- 이 PC의 원본 기록 저장소는 `C:\Users\허수은\naver-blog-harness-notes`, 영상 작업 백업 저장소는 `C:\Users\허수은\food-history-video-backup`이다. 이전 PC의 `C:\Users\충남TP05\...` 경로와 자동 동기화되지 않는다. 과거 예약이 참조하는 하네스 경로·예약 설정은 변경하거나 검증하지 않았다.
+- 햄버거 관련 연구·대본·카드·음성·영상·메타데이터·작업 상태는 `C:\Users\허수은\food-history-video-backup\food-history-episodes\episode-05-hamburger`에 있다. 영상 백업 저장소에 커밋 `bae8f48`과 로그 정리 커밋 `e3ee63f`를 푸시했다. 당시 원격 `main`을 확인했지만 이후 변경 여부는 다시 확인한다.
+
+### 조사와 기획
+
+1. `01-research\자료조사.md`에 원문을 직접 확인한 [Smithsonian Magazine](https://www.smithsonianmag.com/arts-culture/the-hamburger-a-quintessential-american-meal-178808853/)과 [Dictionary.com](https://www.dictionary.com/browse/hamburger)을 기록했다. 햄버거 이름과 함부르크의 관련성은 샌드위치 발명지와 구분한다. 햄버그스테이크는 선행 음식 중 하나이고, 최초 발명자는 여러 주장이 있어 확정하지 않는다. 화이트캐슬은 미국 내 대중화 사례로만 설명한다.
+2. `02-script\카드뉴스-대본.md`에 훅 → 이름 퀴즈 → 정답과 단서 → 선행 음식 → 변화 → 발명 논쟁 → 대중화 → 현재 → 참여 유도의 9장 구성을 작성했다. 함부르크는 **이름과 닮은 도시**에 대한 답이지 발명지의 정답이 아니다. `06-publication\youtube-metadata.md`에 제목·설명·출처·태그와 확인할 설정을 별도로 적었다.
+3. 사용자가 선택한 4편 타코 퀴즈형을 참고해 9:16, 1080×1920, 30fps, 약 60초로 기획했다. `03-video\card-news-spec.json`에 카드별 제목·보기·캡션·내레이션·색상을 함께 담고, 실제 음성과 문서가 일치하는지 검토한다. 정보 출처와 그림·음성의 재사용 권리는 별개로 확인한다.
+
+### 카드·음성·합성 방법
+
+1. **도구:** Windows PowerShell의 `System.Drawing`과 `System.Speech`, Node.js, 로컬 FFmpeg/ffprobe를 사용했다. 이 PC의 FFmpeg 실행 파일은 `C:\Users\허수은\food-history-video-backup\tools-ffmpeg\node_modules\ffmpeg-static\ffmpeg.exe`, ffprobe는 `C:\Users\허수은\food-history-video-backup\tools-ffmpeg\node_modules\@ffprobe-installer\win32-x64\ffprobe.exe`다. `tools-ffmpeg`는 당시 미추적 로컬 도구였으므로 Git에서 자동 복원된다고 가정하지 않는다. 설치·사용 조건은 별도 확인한다.
+2. **카드:** `03-video\render-cards.ps1`이 `card-news-spec.json`과 `card-helpers.ps1`을 읽어 PNG 9장, 3·2·1 배지, 진행 바 이미지를 생성한다. `System.Drawing`, 맑은 고딕 Bold, 직접 그린 버거 그림을 사용했고 외부 이미지·음악은 가져오지 않았다. 기존 카드가 있으면 중단하므로 재생성 전에 별도 작업 폴더를 만들고 기존 산출물을 보존한다.
+3. **음성:** 당시 `ONEPORT_API_KEY`가 없어 이전 편의 유료 `tts-1-hd/shimmer` 대신 `03-video\generate-voice.ps1`과 해당 PC에 설치된 Windows `Microsoft Heami Desktop` 한국어 합성 음성(`Rate = 1`)으로 카드별 WAV를 생성했다. 기존 음성 파일이 있으면 중단한다. 음성의 사용·공개·배포 조건은 확인이 남아 있으며, 이 방식이 모든 PC에 같은 음성이나 권한을 보장하지 않는다. 유료 API를 사용할 때는 사전 비용 확인과 기존 요청 상태 확인 원칙을 따른다.
+4. **시간:** ffprobe로 각 음성 길이를 측정했다. 합성 스크립트는 카드당 음성 길이 + 0.5초, 퀴즈에 3초, 정답에 0.45초를 더하고 남는 시간을 마지막 카드에 할당하도록 설계돼 있다. 60초를 초과하면 중단한다. 실제 음성 총 길이는 약 49.51초였다.
+5. **합성:** `03-video\compose.mjs`는 카드별 줌·페이드와 음성, 퀴즈 카운트다운 및 FFmpeg `sine` 효과음을 넣어 구간을 만들고 연결한 뒤 상단 진행 바를 추가하도록 작성됐다. 스크립트는 최종 MP4가 존재하면 시작 전에 중단하지만, **최종 MP4가 없으면 기존 `segments` 파일을 덮어쓸 수 있다.** 따라서 별도의 새 작업 디렉터리에서 실행하고, 장시간 작업은 타임아웃에 끊기지 않는 실행 환경에서 종료 코드와 로그를 확인한다.
+6. **이번 초안의 실제 예외:** 합성이 셸 시간 제한으로 9번 구간 처리 중 중단됐다. 1~8번 구간 길이를 ffprobe로 측정하고, 9번을 남은 시간에 맞춰 별도 인코딩한 후 9개 구간을 concat했다. 이 결과는 `compose.mjs`의 정상 종료 산출물과 같지 않다. 마지막 카드의 줌과 전체 상단 진행 바는 없으며, 앞부분의 카운트다운·효과음은 합성에 포함됐다. 재생성 시 기존 9번 로그는 중단된 첫 시도 기록이므로 성공한 재인코딩 로그로 해석하지 않는다.
+
+### 결과·검수·게시 상태
+
+- 영상 초안: `C:\Users\허수은\food-history-video-backup\food-history-episodes\episode-05-hamburger\03-video\hamburger-quiz-card-news-episode-05.mp4`. ffprobe 결과 60.033초, 1080×1920, 30fps, H.264/AAC, 5,514,818바이트이며 FFmpeg 전체 디코딩은 성공했다. SHA-256: `90807CAE09E1F84EA8810EDC370D5B01915DFBDB60833C7EA0240F4ACD373AAF`.
+- 카드 문구는 영상에 표시되지만 별도 선택형 CC 자막은 없다. 전체 디코딩은 화면 가독성, 끊김, 발음, 음성·자막 싱크, 시각적 완성도를 보증하지 않는다. 사람이 영상 전체를 보고 듣는 검수는 **미완료**다. 역사 발명 주장·대중화 과정의 독립적인 추가 교차 검증과 음성 이용·배포 조건 확인도 필요하다.
+- YouTube 계정 연결 후 채널 목록 조회가 권한 부족(403)으로 실패했다. **업로드·공개하지 않았다.** 게시 전 대상 채널·업로드 권한·편 번호·공개 범위를 확인하고, 영상 검수 후 사용자가 요청한 범위로 진행한다. 비공개 저장과 공개 전환은 별개이며 실제 상태·영상 ID를 확인해 기록한다.
+- 비밀값·인증 헤더·쿠키·임시 다운로드 URL은 문서나 Git에 넣지 않는다. 저장소의 다른 미커밋 변경은 보존하고, 요청받은 파일만 선별해 `git diff --check` 후 커밋·푸시하며 원격 `main`과 로컬 커밋 일치를 확인한다.
